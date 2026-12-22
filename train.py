@@ -46,6 +46,11 @@ def parse_args() -> argparse.Namespace:
                         help="Интервал сохранения чекпоинтов (default: 50)")
     parser.add_argument("--seed", type=int, default=1,
                         help="Random seed (default: 1)")
+    parser.add_argument("--reward", action="append", default=[], metavar="KEY=VALUE",
+                        help="Переопределить вес в env_cfg.reward_config.scales, "
+                             "например --reward box_target=40.0 (можно повторять)")
+    parser.add_argument("--learning_rate", type=float, default=None,
+                        help="Переопределить cfg_dict['algorithm']['learning_rate']")
     return parser.parse_args()
 
 
@@ -83,6 +88,13 @@ def main():
 
     env_cfg = registry.get_default_config(ENV_NAME)
     apply_mjx_overrides_to_playground_cfg(env_cfg)
+    # Эквивалент строки env_cfg.reward_config.scales.<key> = <value> перед registry.load(...)
+    for item in args.reward:
+        key, value = item.split("=", 1)
+        if key not in env_cfg.reward_config.scales:
+            raise KeyError(f"Нет компоненты награды {key!r}")
+        env_cfg.reward_config.scales[key] = float(value)
+    print(f"reward_config.scales:{env_cfg.reward_config.scales}")
     raw_env = registry.load(ENV_NAME, config=env_cfg)
 
     brax_env = wrapper_torch.RSLRLBraxWrapper(
@@ -101,6 +113,9 @@ def main():
     cfg_dict["seed"] = args.seed
     cfg_dict["max_iterations"] = args.max_iters
     cfg_dict["save_interval"] = args.save_interval
+    if args.learning_rate is not None:
+        cfg_dict["algorithm"]["learning_rate"] = args.learning_rate
+    print(f"learning_rate:{cfg_dict['algorithm']['learning_rate']}")
 
     # Сохраняем конфиг до создания runner'а (construct_algorithm делает pop на actor/critic)
     config_path = os.path.join(log_dir, "config.json")
