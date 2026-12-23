@@ -22,13 +22,15 @@ def last_float(pattern, text):
 
 
 def curve(log_dir, tag):
-    files = [f for f in os.listdir(log_dir) if f.startswith("events.out")]
-    acc = EventAccumulator(os.path.join(log_dir, files[0]), size_guidance={"scalars": 0})
-    acc.Reload()
-    if tag not in acc.Tags()["scalars"]:
-        return [], []
-    events = acc.Scalars(tag)
-    return [e.step for e in events], [e.value for e in events]
+    """Склеивает все event-файлы каталога (после --resume их несколько); поздний файл перекрывает ранний."""
+    points = {}
+    for name in sorted(f for f in os.listdir(log_dir) if f.startswith("events.out")):
+        acc = EventAccumulator(os.path.join(log_dir, name), size_guidance={"scalars": 0})
+        acc.Reload()
+        if tag in acc.Tags()["scalars"]:
+            points.update({e.step: e.value for e in acc.Scalars(tag)})
+    steps = sorted(points)
+    return steps, [points[s] for s in steps]
 
 
 def main(names):
@@ -43,7 +45,9 @@ def main(names):
         rows.append({
             "exp_name": name,
             "mean_reward": last_float(r"Mean reward:\s+([-\d.]+)", train),
-            "train_time_s": last_float(r"Обучение завершено за (\d+) с", train),
+            # сумма времени всех итераций: корректна и для запусков, продолженных через --resume
+            "train_time_s": round(sum(float(x) for x in re.findall(r"Iteration time:\s+([\d.]+)s", train))),
+            "resumed": "Загрузка чекпоинта" in train,
             "sr": int(sr.group(1)) if sr else None,
             "episodes": int(sr.group(2)) if sr else None,
             "grasps": int(grasp.group(1)) if grasp else None,

@@ -1,0 +1,57 @@
+[
+  {
+    "exp_name": "baseline",
+    "mean_reward": 1313.23,
+    "train_time_s": 6111,
+    "resumed": true,
+    "sr": 10,
+    "episodes": 10,
+    "grasps": 10,
+    "inference_mean_reward": 1462.57,
+    "checkpoint": "logs/baseline/model_1001.pt"
+  },
+  {
+    "exp_name": "num_envs_512",
+    "mean_reward": 689.87,
+    "train_time_s": 3913,
+    "resumed": true,
+    "sr": 0,
+    "episodes": 10,
+    "grasps": 0,
+    "inference_mean_reward": 696.52,
+    "checkpoint": "logs/num_envs_512/model_1001.pt"
+  },
+  {
+    "exp_name": "box_target_strong",
+    "mean_reward": 737.47,
+    "train_time_s": 6087,
+    "resumed": true,
+    "sr": 0,
+    "episodes": 10,
+    "grasps": 0,
+    "inference_mean_reward": 473.53,
+    "checkpoint": "logs/box_target_strong/model_1001.pt"
+  },
+  {
+    "exp_name": "qpos_strong",
+    "mean_reward": 4524.98,
+    "train_time_s": 5297,
+    "resumed": true,
+    "sr": 0,
+    "episodes": 10,
+    "grasps": 0,
+    "inference_mean_reward": 106.58,
+    "checkpoint": "logs/qpos_strong/model_1001.pt"
+  },
+  {
+    "exp_name": "no_floor_collision_x10",
+    "mean_reward": 1018.48,
+    "train_time_s": 6078,
+    "resumed": true,
+    "sr": 0,
+    "episodes": 10,
+    "grasps": 0,
+    "inference_mean_reward": 692.02,
+    "checkpoint": "logs/no_floor_collision_x10/model_1001.pt"
+  }
+]

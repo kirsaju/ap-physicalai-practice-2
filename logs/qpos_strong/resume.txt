@@ -1,0 +1,1 @@
+resume qpos_strong from 600 for 401
